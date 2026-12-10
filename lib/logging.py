@@ -1,6 +1,9 @@
+import json
 import logging
+import math
 import os
 import re
+import sys
 import traceback
 from collections import deque
 from contextvars import ContextVar
@@ -8,11 +11,9 @@ from datetime import UTC, datetime
 from logging.handlers import TimedRotatingFileHandler
 
 from lib.models import AgentError
-from lib.utils import (
-    MAX_BUFFERED_ERRORS,
-    MAX_ERROR_TRACEBACK_CHARS,
-    MAX_ERRORS_PER_PUBLISH,
-)
+from lib.utils import MAX_BUFFERED_ERRORS, MAX_ERROR_TRACEBACK_CHARS, MAX_ERRORS_PER_PUBLISH
+
+log_context: ContextVar[dict] = ContextVar("log_context", default={})
 
 # Name of the server the current task is working for. Each asyncio task has its
 # own copy, so concurrent per-server tasks don't overwrite each other.
@@ -31,6 +32,46 @@ class ServerPrefixFilter(logging.Filter):
                 record.msg = f"{prefix} {message}"
                 record.args = None
         return True
+
+
+def set_log_context(**fields):
+    """Set only explicit, non-secret identifiers for the current async task."""
+    log_context.set({**log_context.get(), **fields})
+
+
+def _json_safe(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value
+
+
+class JsonFormatter(logging.Formatter):
+    """One JSON object per physical line, including exception tracebacks."""
+
+    def format(self, record):
+        payload = {
+            "schema_version": 1,
+            "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
+            "severity": record.levelname,
+            "service": "idl-ingestor",
+            "logger": record.name,
+            "message": record.getMessage(),
+            **log_context.get(),
+        }
+        for field in ("event", "data", "units"):
+            if hasattr(record, field):
+                payload[field] = getattr(record, field)
+        if record.exc_info:
+            payload["exception"] = self.formatException(record.exc_info)
+        if record.stack_info:
+            payload["stack"] = self.formatStack(record.stack_info)
+        return json.dumps(_json_safe(payload), ensure_ascii=False, allow_nan=False)
 
 
 _COMPONENT_TAG = re.compile(r"^(?:\[[^\]]*\]\s*)*\[([^\]]+)\]")
@@ -72,7 +113,8 @@ class ErrorBufferHandler(logging.Handler):
         return [self._errors.popleft() for _ in range(count)]
 
 
-def config_logging(log_dir: str = "logs", app_level: int = logging.INFO):
+def config_logging(log_dir: str = "logs", app_level: int = logging.INFO, *, json_console: bool = False):
+
     LOG_FILE = os.path.join(log_dir, "app.log")
     os.makedirs(log_dir, exist_ok=True)
 
@@ -87,12 +129,12 @@ def config_logging(log_dir: str = "logs", app_level: int = logging.INFO):
     file_handler.suffix = "%Y-%m-%d.log"
     file_handler.setLevel(app_level)
 
-    console_handler = logging.StreamHandler()
+    console_handler = logging.StreamHandler(sys.stdout if json_console else None)
     console_handler.setLevel(app_level)
 
     formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     file_handler.setFormatter(formatter)
-    console_handler.setFormatter(formatter)
+    console_handler.setFormatter(JsonFormatter() if json_console else formatter)
     for handler in (file_handler, console_handler):
         handler.addFilter(ServerPrefixFilter())
 

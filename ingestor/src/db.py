@@ -148,6 +148,13 @@ class IngestorDatabase(ProjectDatabase):
                 ("ingestor_logs", "timestamp"),
             ],
         )
+        # Publisher migration is optional; old deployments keep working.
+        with self.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute("""SELECT table_name FROM information_schema.columns
+                    WHERE table_schema='public' AND table_name IN ('cpu_usage','ram_usage','tags')
+                    AND column_name='sample_id'""")
+                self._sample_id_tables = {row[0] for row in cur.fetchall()}
         logger.info(
             f"Database initialized with {self.retention_days} days retention policy."
         )
@@ -163,6 +170,10 @@ class IngestorDatabase(ProjectDatabase):
         for table, rows in rows_by_table.items():
             if not rows:
                 continue
+            if table in getattr(self, "_sample_id_tables", set()):
+                # Mutate the pending batch once so database retries retain IDs.
+                for row in rows:
+                    row.setdefault("sample_id", uuid.uuid4())
             columns = list(rows[0])
             for identifier in (table, *columns):
                 self._validate_identifier(identifier)

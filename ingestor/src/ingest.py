@@ -108,6 +108,15 @@ class Ingest:
         if self._write_failing:
             self._write_failing = False
             logger.info(f"{self.label} Database writes recovered")
+        for table, event, units in (
+            ("cpu_usage", "telemetry.cpu", {"usage": "percent"}),
+            ("ram_usage", "telemetry.ram", {"total_kb": "KiB", "free_kb": "KiB"}),
+            ("storage_usage", "telemetry.storage", {"total_gb": "GiB", "used_gb": "GiB", "free_gb": "GiB"}),
+        ):
+            for row in batch.get(table, []):
+                logger.info("%s Committed %s sample", self.label, table, extra={
+                    "event": event, "data": {k: v for k, v in row.items() if k != "sample_id"}, "units": units,
+                })
         counts = ", ".join(f"{table} {len(rows)}" for table, rows in batch.items())
         logger.info(f"{self.label} Wrote rows: {counts}")
 

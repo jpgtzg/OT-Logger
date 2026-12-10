@@ -6,7 +6,7 @@ import asyncio
 import logging
 
 from lib.heartbeat import SystemHeartbeatHandler
-from lib.logging import config_logging, current_server
+from lib.logging import config_logging, current_server, set_log_context
 from lib.metrics import METRICS
 from lib.opcua_client import OPCUAClient
 from lib.servers import ServerConfig, load_servers_configs
@@ -27,12 +27,13 @@ from src.ingest import Ingest
 from src.jobs import monitor_subscriptions
 from src.state import config, settings
 
-config_logging()
+config_logging(json_console=True)
 logger = logging.getLogger(__name__)
 
 
 async def main(server: ServerConfig):
     current_server.set(server.name)
+    set_log_context(server_name=server.name, database=server.db_name, host_name=None)
     logger.info(f"[{server.name}] Initiating IDL Central Collector...")
 
     channel_tags = get_channel_tags(server)
@@ -51,6 +52,7 @@ async def main(server: ServerConfig):
     try:
         while True:
             try:
+                set_log_context(host_name=None)
                 await _run_session(server, db, ingest, channel_tags)
             except asyncio.CancelledError:
                 db.log_status("inactive", reason="shutdown")
@@ -127,6 +129,7 @@ async def _run_session(
 
     async with client:
         host_name = await client.get_node(settings.host_name_node).read_value()
+        set_log_context(host_name=host_name)
         db.log_status("active", host_name=host_name)
         logger.info(f"[{server.name}] Connected — host: {host_name}")
 

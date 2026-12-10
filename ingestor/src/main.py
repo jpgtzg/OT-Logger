@@ -99,7 +99,7 @@ def _build_subscriptions(
                 client,
                 label,
                 tags,
-                SubscriptionConfig(),
+                SubscriptionConfig(stale_after_seconds=None),
                 ingest.on_tag(tags),
             )
         )

@@ -88,11 +88,17 @@ class NodeSubscription:
             self._keys[node.nodeid.to_string()] = key
             items.append(node)
 
+        # The default trigger skips a reading that repeats the previous value.
+        # This one also reports a new source timestamp.
+        data_filter = ua.DataChangeFilter(
+            Trigger=ua.DataChangeTrigger.StatusValueTimestamp
+        )
         rejected = 0
         for i in range(0, len(items), ITEMS_PER_REQUEST):
             chunk = items[i : i + ITEMS_PER_REQUEST]
-            handles = await self._sub.subscribe_data_change(
+            handles = await self._sub._subscribe(
                 chunk,
+                mfilter=data_filter,
                 queuesize=self.config.queue_size,
                 sampling_interval=self.config.sampling_interval_ms,
             )

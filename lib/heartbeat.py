@@ -4,7 +4,7 @@ from collections import deque
 from collections.abc import Callable
 from logging import getLogger
 
-from asyncua import Node
+from asyncua import Node, ua
 
 from lib.models import HeartbeatRTT
 from lib.opcua_client import OPCUAClient
@@ -126,6 +126,11 @@ class SystemHeartbeatHandler:
                 logger.warning(
                     f"[SYSTEM-HEARTBEAT] Received value {val} on {self.receive_path} is not one we sent",
                 )
+
+    def status_change_notification(self, status: ua.StatusChangeNotification) -> None:
+        logger.warning(
+            f"[SYSTEM-HEARTBEAT] Subscription status changed: {status.Status.name}"
+        )
 
     async def echo_value(self, val) -> None:
         node = self.client.get_node(self.send_path)

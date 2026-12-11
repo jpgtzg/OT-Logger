@@ -36,6 +36,10 @@ class SubscriptionConfig:
     # plant is legitimate, the system heartbeat is what proves the connection.
     # None never logs it, for a node that is only written when something happens.
     stale_after_seconds: float | None = 60
+    # Report a reading again when only its source timestamp is new. For a tag that
+    # is how a value that stays the same is still seen. A metric carries its own
+    # timestamp inside the value, so for it this only delivers the same sample twice.
+    report_repeats: bool = False
 
     def for_publish_interval(self, seconds: float) -> "SubscriptionConfig":
         """
@@ -88,10 +92,10 @@ class NodeSubscription:
             self._keys[node.nodeid.to_string()] = key
             items.append(node)
 
-        # The default trigger skips a reading that repeats the previous value.
-        # This one also reports a new source timestamp.
-        data_filter = ua.DataChangeFilter(
-            Trigger=ua.DataChangeTrigger.StatusValueTimestamp
+        data_filter = (
+            ua.DataChangeFilter(Trigger=ua.DataChangeTrigger.StatusValueTimestamp)
+            if self.config.report_repeats
+            else None
         )
         rejected = 0
         for i in range(0, len(items), ITEMS_PER_REQUEST):

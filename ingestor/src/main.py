@@ -6,6 +6,7 @@ import asyncio
 import logging
 
 from lib.heartbeat import SystemHeartbeatHandler
+from lib.host_name import read_host_name
 from lib.logging import config_logging, current_server, set_log_context
 from lib.metrics import METRICS
 from lib.opcua_client import OPCUAClient
@@ -101,7 +102,7 @@ def _build_subscriptions(
                 client,
                 label,
                 tags,
-                SubscriptionConfig(stale_after_seconds=None),
+                SubscriptionConfig(stale_after_seconds=None, report_repeats=True),
                 ingest.on_tag(tags),
             )
         )
@@ -128,7 +129,14 @@ async def _run_session(
     await client.setup()
 
     async with client:
-        host_name = await client.get_node(settings.host_name_node).read_value()
+        host_name, ready = await read_host_name(
+            client.get_node(settings.host_name_node)
+        )
+        if not ready:
+            logger.warning(
+                f"[{server.name}] Host name still reads '{host_name}', "
+                "the agent has not written it yet"
+            )
         set_log_context(host_name=host_name)
         db.log_status("active", host_name=host_name)
         logger.info(f"[{server.name}] Connected — host: {host_name}")

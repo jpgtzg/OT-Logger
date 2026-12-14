@@ -167,7 +167,7 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "MQTT side \u2014 ${eui}",
+      "title": "MQTT: each sensor message \u2014 ${eui}",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "${datasource}"
@@ -187,15 +187,18 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT t.logger_timestamp AS time, k.name AS metric, CASE WHEN t.value IN ('True','true') THEN 1 WHEN t.value IN ('False','false') THEN 0 WHEN t.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN t.value::float8 END AS value FROM k JOIN tags t ON t.address = k.m_addr AND t.tag = k.m_tag WHERE k.eui = '${eui}' AND t.status_code = 'Good' AND $__timeFilter(t.logger_timestamp) ORDER BY 1",
+          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT t.source_timestamp AS time, k.name AS metric, CASE WHEN t.value IN ('True','true') THEN 1 WHEN t.value IN ('False','false') THEN 0 WHEN t.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(t.value::numeric,3)::float8 END AS value FROM k JOIN tags t ON t.address = k.m_addr AND t.tag = k.m_tag WHERE k.eui = '${eui}' AND t.status_code = 'Good' AND $__timeFilter(t.logger_timestamp) ORDER BY 1",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "spanNulls": true,
-            "showPoints": "auto"
+            "spanNulls": false,
+            "showPoints": "always",
+            "insertNulls": 3600000,
+            "pointSize": 4,
+            "lineInterpolation": "stepAfter"
           }
         }
       }
@@ -203,7 +206,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "PI side \u2014 ${eui}",
+      "title": "PI: value held at each sensor message \u2014 ${eui}",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "${datasource}"
@@ -223,23 +226,26 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT t.logger_timestamp AS time, k.name AS metric, CASE WHEN t.value IN ('True','true') THEN 1 WHEN t.value IN ('False','false') THEN 0 WHEN t.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN t.value::float8 END AS value FROM k JOIN tags t ON t.address = k.p_addr AND t.tag = k.name WHERE k.eui = '${eui}' AND t.status_code = 'Good' AND $__timeFilter(t.logger_timestamp) ORDER BY 1",
+          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT t.source_timestamp AS time, k.name AS metric, CASE WHEN p.status_code = 'Good' THEN CASE WHEN p.value IN ('True','true') THEN 1 WHEN p.value IN ('False','false') THEN 0 WHEN p.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(p.value::numeric,3)::float8 END END AS value FROM k JOIN tags t ON t.address = k.m_addr AND t.tag = k.m_tag LEFT JOIN LATERAL (SELECT x.value, x.status_code FROM tags x WHERE x.address = k.p_addr AND x.tag = k.name AND x.logger_timestamp <= t.logger_timestamp + interval '5 seconds' AND x.logger_timestamp > t.logger_timestamp - interval '48 hours' ORDER BY x.logger_timestamp DESC LIMIT 1) p ON true WHERE k.eui = '${eui}' AND t.status_code = 'Good' AND $__timeFilter(t.logger_timestamp) ORDER BY 1",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "spanNulls": true,
-            "showPoints": "auto"
+            "spanNulls": false,
+            "showPoints": "always",
+            "insertNulls": 3600000,
+            "pointSize": 4,
+            "lineInterpolation": "stepAfter"
           }
         }
       }
     },
     {
-      "id": 6,
-      "type": "table",
-      "title": "Latest MQTT vs PI \u2014 ${eui}",
+      "id": 7,
+      "type": "state-timeline",
+      "title": "Does PI match MQTT? (green = same, red = different, orange = no PI data) \u2014 ${eui}",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "${datasource}"
@@ -247,6 +253,94 @@
       "gridPos": {
         "x": 0,
         "y": 13,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "insertNulls": 3600000,
+            "spanNulls": false,
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "match",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "DIFFERENT",
+                  "color": "red"
+                },
+                "-1": {
+                  "text": "PI no data",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "${datasource}"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT t.source_timestamp AS time, k.name AS metric, CASE WHEN (CASE WHEN p.status_code = 'Good' THEN CASE WHEN p.value IN ('True','true') THEN 1 WHEN p.value IN ('False','false') THEN 0 WHEN p.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(p.value::numeric,3)::float8 END END) IS NULL THEN -1 WHEN abs((CASE WHEN t.value IN ('True','true') THEN 1 WHEN t.value IN ('False','false') THEN 0 WHEN t.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(t.value::numeric,3)::float8 END) - (CASE WHEN p.status_code = 'Good' THEN CASE WHEN p.value IN ('True','true') THEN 1 WHEN p.value IN ('False','false') THEN 0 WHEN p.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(p.value::numeric,3)::float8 END END)) <= 0.0015 THEN 1 ELSE 0 END AS value FROM k JOIN tags t ON t.address = k.m_addr AND t.tag = k.m_tag LEFT JOIN LATERAL (SELECT x.value, x.status_code FROM tags x WHERE x.address = k.p_addr AND x.tag = k.name AND x.logger_timestamp <= t.logger_timestamp + interval '5 seconds' AND x.logger_timestamp > t.logger_timestamp - interval '48 hours' ORDER BY x.logger_timestamp DESC LIMIT 1) p ON true WHERE k.eui = '${eui}' AND t.status_code = 'Good' AND $__timeFilter(t.logger_timestamp) ORDER BY 1",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Latest Good MQTT vs PI \u2014 ${eui}",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
         "w": 24,
         "h": 10
       },
@@ -259,7 +353,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT k.name AS \"Tag\", m.value AS \"MQTT value\", m.status_code AS \"MQTT quality\", m.source_timestamp AS \"MQTT time\", p.value AS \"PI value\", p.status_code AS \"PI quality\", p.source_timestamp AS \"PI time\" FROM k LEFT JOIN LATERAL (SELECT t.value, t.status_code, t.source_timestamp FROM tags t WHERE t.address = k.m_addr AND t.tag = k.m_tag AND $__timeFilter(t.logger_timestamp) ORDER BY t.logger_timestamp DESC LIMIT 1) m ON true LEFT JOIN LATERAL (SELECT t.value, t.status_code, t.source_timestamp FROM tags t WHERE t.address = k.p_addr AND t.tag = k.name AND $__timeFilter(t.logger_timestamp) ORDER BY t.logger_timestamp DESC LIMIT 1) p ON true WHERE k.eui = '${eui}' ORDER BY 1",
+          "rawSql": "WITH lw(eui, name) AS (VALUES ('8C1F642113000848','LW-56107A0103D_BATT'),('8C1F642113000848','LW-TT56107A0103'),('8C1F642113000848','LW-VT56107A0103A'),('8C1F642113000848','LW-VT56107A0103A_Accel'),('8C1F642113000848','LW-VT56107A0103B'),('8C1F642113000848','LW-VT56107A0103B_Accel'),('8C1F642113000848','LW-VT56107A0103C'),('8C1F642113000848','LW-VT56107A0103C_Accel'),('8C1F642113000852','LW-56107A0104D_BATT'),('8C1F642113000852','LW-TT56107A0104'),('8C1F642113000852','LW-VT56107A0104A'),('8C1F642113000852','LW-VT56107A0104A_Accel'),('8C1F642113000852','LW-VT56107A0104B'),('8C1F642113000852','LW-VT56107A0104B_Accel'),('8C1F642113000852','LW-VT56107A0104C'),('8C1F642113000852','LW-VT56107A0104C_Accel'),('A8404105345FBEEC','LW-4310802C_ALM'),('A8404105345FBEEC','LW-4310802C_BATT'),('A8404105345FBEEC','LW-4310802C_OPEN_COUNTER'),('A8404105345FBEEC','LW-4310802C_STATUS'),('A8404105345FBEEC','LW-4310802C_TIME'),('A8404152EE5FB7F2','LW-5611401A_ALM'),('A8404152EE5FB7F2','LW-5611401A_BATT'),('A8404152EE5FB7F2','LW-5611401A_OPEN_COUNTER'),('A8404152EE5FB7F2','LW-5611401A_STATUS'),('A8404152EE5FB7F2','LW-5611401A_TIME'),('A8404158BF5FB7F3','LW-5211701D_ALM'),('A8404158BF5FB7F3','LW-5211701D_BATT'),('A8404158BF5FB7F3','LW-5211701D_OPEN_COUNTER'),('A8404158BF5FB7F3','LW-5211701D_STATUS'),('A8404158BF5FB7F3','LW-5211701D_TIME'),('A84041B35D5FBEF1','LW-4310301A_ALM'),('A84041B35D5FBEF1','LW-4310301A_BATT'),('A84041B35D5FBEF1','LW-4310301A_OPEN_COUNTER'),('A84041B35D5FBEF1','LW-4310301A_STATUS'),('A84041B35D5FBEF1','LW-4310301A_TIME'),('A84041CEA55DE4B8','LW-5211702D_ALM'),('A84041CEA55DE4B8','LW-5211702D_BATT'),('A84041CEA55DE4B8','LW-5211702D_OPEN_COUNTER'),('A84041CEA55DE4B8','LW-5211702D_STATUS'),('A84041CEA55DE4B8','LW-5211702D_TIME'),('A84041E4155FBEE0','LW-5611802A_ALM'),('A84041E4155FBEE0','LW-5611802A_BATT'),('A84041E4155FBEE0','LW-5611802A_OPEN_COUNTER'),('A84041E4155FBEE0','LW-5611802A_STATUS'),('A84041E4155FBEE0','LW-5611802A_TIME')), k AS (SELECT eui, name, 'ns=2;s=K3SDEV-MQTT.Device1.lora.things.' || eui || '.uplink.' || name AS m_addr, eui || '.uplink.' || name AS m_tag, 'ns=2;s=Balcones OPC DA Channel.Balcones OPC DA PI.LORA.' || name AS p_addr FROM lw) SELECT k.name AS \"Tag\", CASE WHEN m.value IN ('True','true') THEN 1 WHEN m.value IN ('False','false') THEN 0 WHEN m.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(m.value::numeric,3)::float8 END AS \"MQTT value\", m.status_code AS \"MQTT quality (last Good)\", m.source_timestamp AS \"MQTT time\", CASE WHEN p.value IN ('True','true') THEN 1 WHEN p.value IN ('False','false') THEN 0 WHEN p.value ~ '^-?[0-9.]+([eE][-+]?[0-9]+)?$' THEN round(p.value::numeric,3)::float8 END AS \"PI value\", p.status_code AS \"PI quality\", p.source_timestamp AS \"PI time\" FROM k LEFT JOIN LATERAL (SELECT t.value, t.status_code, t.source_timestamp FROM tags t WHERE t.address = k.m_addr AND t.tag = k.m_tag AND $__timeFilter(t.logger_timestamp) AND t.status_code = 'Good' ORDER BY t.logger_timestamp DESC LIMIT 1) m ON true LEFT JOIN LATERAL (SELECT t.value, t.status_code, t.source_timestamp FROM tags t WHERE t.address = k.p_addr AND t.tag = k.name AND $__timeFilter(t.logger_timestamp) ORDER BY t.logger_timestamp DESC LIMIT 1) p ON true WHERE k.eui = '${eui}' ORDER BY 1",
           "refId": "A"
         }
       ]
